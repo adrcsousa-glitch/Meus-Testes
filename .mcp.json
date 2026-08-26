@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "pje-browser": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--cdp-endpoint", "http://127.0.0.1:9222",
+        "--allowed-origins", "https://pje.tjma.jus.br;https://pje2g.tjma.jus.br;https://pje-consulta.tjma.jus.br;https://sso.cloud.pje.jus.br;https://sso.tjma.jus.br;https://www.tjma.jus.br;https://sso.acesso.gov.br;https://www.gov.br"
+      ]
+    }
+  }
+}

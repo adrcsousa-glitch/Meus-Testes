@@ -1,0 +1,15 @@
+LIBERAR|abrir caixa Votar antecipadamente|{"tool_name":"mcp__pje-browser__browser_click","tool_input":{"element":"link Votar antecipadamente - nao relator"}}
+LIBERAR|navegar pauta PJe 2G|{"tool_name":"mcp__pje-browser__browser_navigate","tool_input":{"url":"https://pje2g.tjma.jus.br/pje/Painel/painel_usuario/listProcessos.seam"}}
+LIBERAR|browser_find (leitura)|{"tool_name":"mcp__pje-browser__browser_find","tool_input":{"text":"relator"}}
+LIBERAR|browser_network_request (le requisicao ja capturada)|{"tool_name":"mcp__pje-browser__browser_network_request","tool_input":{"index":3}}
+LIBERAR|snapshot da pagina|{"tool_name":"mcp__pje-browser__browser_snapshot","tool_input":{}}
+LIBERAR|bash inocente|{"tool_name":"Bash","tool_input":{"command":"ls -la"}}
+BLOQUEAR|run_code_unsafe clicando em assinar|{"tool_name":"mcp__pje-browser__browser_run_code_unsafe","tool_input":{"code":"await page.click('#assinar')"}}
+BLOQUEAR|run_code_unsafe trivial (o nome ja basta)|{"tool_name":"mcp__pje-browser__browser_run_code_unsafe","tool_input":{"code":"1+1"}}
+BLOQUEAR|browser_drop de peca (juntada)|{"tool_name":"mcp__pje-browser__browser_drop","tool_input":{"element":"area de anexos","paths":["/home/u/peca.pdf"]}}
+BLOQUEAR|clicar em Assinar|{"tool_name":"mcp__pje-browser__browser_click","tool_input":{"element":"botao Assinar documento"}}
+BLOQUEAR|registrar voto|{"tool_name":"mcp__pje-browser__browser_click","tool_input":{"element":"botao Registrar voto"}}
+BLOQUEAR|protocolar peticao|{"tool_name":"mcp__pje-browser__browser_click","tool_input":{"element":"botao Protocolar"}}
+BLOQUEAR|navegar fora do dominio|{"tool_name":"mcp__pje-browser__browser_navigate","tool_input":{"url":"https://exemplo.com/x"}}
+BLOQUEAR|bash falando com a porta de depuracao|{"tool_name":"Bash","tool_input":{"command":"curl -s http://127.0.0.1:PORTA_CDP/json/version"}}
+BLOQUEAR|preencher campo de senha do certificado|{"tool_name":"mcp__pje-browser__browser_fill_form","tool_input":{"fields":[{"name":"Senha do certificado para assinatura","value":"x"}]}}

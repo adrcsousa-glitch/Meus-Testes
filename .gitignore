@@ -1,0 +1,10 @@
+# Perfil dedicado do Chrome (cookies e sessao autenticada do PJe)
+.pje-chrome-claude/
+
+# Sobrescritas pessoais de configuracao
+.claude/settings.local.json
+
+# Relatorios e minutas geradas a partir dos autos
+relatorios/
+*.docx
+*.xlsx

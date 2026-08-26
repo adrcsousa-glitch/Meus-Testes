@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledMcpjsonServers": [
+    "pje-browser"
+  ],
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "mcp__pje-browser__browser_snapshot",
+      "mcp__pje-browser__browser_find",
+      "mcp__pje-browser__browser_take_screenshot",
+      "mcp__pje-browser__browser_console_messages",
+      "mcp__pje-browser__browser_network_requests",
+      "mcp__pje-browser__browser_network_request",
+      "mcp__pje-browser__browser_navigate",
+      "mcp__pje-browser__browser_navigate_back",
+      "mcp__pje-browser__browser_wait_for",
+      "mcp__pje-browser__browser_tabs",
+      "mcp__pje-browser__browser_resize",
+      "mcp__pje-browser__browser_hover",
+      "mcp__pje-browser__browser_click",
+      "mcp__pje-browser__browser_type",
+      "mcp__pje-browser__browser_press_key",
+      "mcp__pje-browser__browser_select_option",
+      "mcp__MCP_ANA_PJE_ADRIANO_COSTA",
+      "mcp__MCP_ANA_ADRIANO",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "ask": [
+      "mcp__pje-browser__browser_fill_form",
+      "mcp__pje-browser__browser_handle_dialog",
+      "mcp__pje-browser__browser_drag",
+      "mcp__pje-browser__browser_close"
+    ],
+    "deny": [
+      "mcp__pje-browser__browser_run_code_unsafe",
+      "mcp__pje-browser__browser_drop",
+      "mcp__pje-browser__browser_evaluate",
+      "mcp__pje-browser__browser_file_upload",
+      "mcp__pje-browser__browser_install",
+      "Read(//**/.pje-chrome-claude/**)",
+      "Read(//**/Default/Cookies)",
+      "Edit(./.claude/hooks/**)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.mcp.json)",
+      "Bash(rm -rf *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__pje-browser__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/pje-guard.sh\"",
+            "timeout": 10,
+            "statusMessage": "Conferindo guarda-corpos do PJe..."
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/scripts/preflight-pje.sh\"",
+            "timeout": 15,
+            "statusMessage": "Conferindo pre-requisitos do PJe..."
+          }
+        ]
+      }
+    ]
+  }
+}
