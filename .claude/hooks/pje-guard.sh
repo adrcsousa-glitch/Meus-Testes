@@ -37,6 +37,18 @@ ATOS+='excluir|remover|deletar|arquivar|redistribuir|devolver +ao +relator'
 DOMINIOS='^https?://([a-z0-9-]+\.)*(tjma\.jus\.br|pje\.jus\.br|gov\.br)(:[0-9]+)?(/|$)'
 
 case "$tool" in
+  # Segunda camada, por nome de ferramenta: se uma regra de permissao for
+  # editada ou o nome mudar entre versoes do @playwright/mcp, estas continuam
+  # negadas. browser_run_code_unsafe executa JavaScript arbitrario e e
+  # equivalente a RCE; browser_drop injeta arquivos locais na pagina (juntada).
+  mcp__pje-browser__browser_run_code_unsafe|mcp__pje-browser__browser_evaluate)
+    deny "Execucao de codigo arbitrario bloqueada. Esta ferramenta roda JavaScript no processo do Playwright (equivalente a RCE) e contornaria todos os limites de dominio e de ato processual deste acoplamento."
+    ;;
+
+  mcp__pje-browser__browser_drop|mcp__pje-browser__browser_file_upload)
+    deny "Injecao de arquivo na pagina bloqueada. Juntar peca aos autos e ato processual: pratique-o na propria janela, com o seu certificado."
+    ;;
+
   Bash)
     cmd=$(jq -r '.tool_input.command // ""' <<<"$payload")
     if grep -qiE '9222|remote-debugging-port|chrome-remote-interface|/devtools/browser|/json/version' <<<"$cmd"; then

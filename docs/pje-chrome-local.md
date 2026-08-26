@@ -35,9 +35,18 @@ perfil padrão, e não convém expor suas outras contas à mesma porta.
 na primeira vez o Claude Code pede confirmação para carregá-lo.
 
 **3. Confira com `/mcp`** que `pje-browser` está conectado e veja a lista real de
-ferramentas. Os nomes em `permissions.allow` seguem o `@playwright/mcp` atual —
-se a sua versão trouxer nomes diferentes, ajuste a lista (o que não estiver
-listado simplesmente pede confirmação, então nada fica inseguro por omissão).
+ferramentas — e depois rode `./scripts/testar-guarda.sh`.
+
+Os nomes das ferramentas **mudam entre versões do `@playwright/mcp`**, e uma regra
+que nomeia ferramenta inexistente é inerte, não segura. Foi o que aconteceu na
+primeira versão desta configuração: ela negava `browser_evaluate`, nome que a
+versão instalada não usa — o que executa código arbitrário ali se chama
+`browser_run_code_unsafe`. O deny mais importante não valia nada até ser
+corrigido contra a lista real.
+
+Por isso a segunda camada do hook nega **por nome de ferramenta**, e a bateria em
+`tests/casos-guarda.jsonl` existe: ao atualizar o servidor, confira `/mcp`,
+acerte as listas e rode os testes.
 
 ## Requisitos
 
@@ -57,9 +66,9 @@ do TJMA e do gov.br. Fora dali, o servidor recusa antes de qualquer requisição
 | Regra | Efeito |
 |---|---|
 | `allow` nas ferramentas de leitura e navegação | fluxo contínuo, sem prompt a cada clique |
-| `ask` em `browser_handle_dialog`, `browser_fill_form`, `browser_drag` | diálogo nativo de confirmação e preenchimento de formulário passam por você |
-| `deny` em `browser_evaluate` | JavaScript arbitrário na página contornaria todos os demais limites |
-| `deny` em `browser_file_upload` | juntada de peça é ato processual |
+| `ask` em `browser_fill_form`, `browser_handle_dialog`, `browser_drag`, `browser_close` | formulário, diálogo nativo de confirmação e o fechamento da janela autenticada passam por você |
+| `deny` em `browser_run_code_unsafe` | executa JavaScript no processo do Playwright — equivalente a RCE, contornaria todos os demais limites |
+| `deny` em `browser_drop` | injeta arquivos locais na página: é a juntada de peça desta versão |
 | `deny` na leitura de `~/.pje-chrome-claude/**` e de `Cookies` | o agente opera a sessão, mas não lê os cookies dela |
 | `deny` em editar `.claude/hooks/**`, `.claude/settings.json`, `.mcp.json` | guarda que o agente pode reescrever não é guarda |
 | `disableBypassPermissionsMode: "disable"` | fecha o atalho que desligaria tudo isso |
@@ -82,14 +91,20 @@ sobre *registrar/confirmar/gravar voto*.
 O casamento é por rótulo, logo é heurístico: trate-o como rede de segurança,
 não como prova. A garantia dura é o PIN do certificado a cada assinatura.
 
-Para testar o hook após qualquer ajuste no regex:
+Além do casamento por rótulo, o hook nega **por nome de ferramenta**
+(`browser_run_code_unsafe`, `browser_drop` e os nomes equivalentes de outras
+versões). Essa camada sobrevive a um erro de digitação nas permissões e à
+troca de nomes entre versões do servidor.
+
+Para exercitar tudo após qualquer ajuste:
 
 ```bash
-echo '{"tool_name":"mcp__pje-browser__browser_click","tool_input":{"element":"botão Assinar"}}' \
-  | ./.claude/hooks/pje-guard.sh
+./scripts/testar-guarda.sh
 ```
 
-Saída com `"permissionDecision":"deny"` = bloqueado. Saída vazia = liberado.
+Um caso por linha em `tests/casos-guarda.jsonl`, no formato
+`ESPERADO|nome|payload`. Acrescente casos ao ajustar o regex — sobretudo os que
+devem **passar**, que é onde o excesso de zelo aparece.
 
 ## Arquitetura de uso
 

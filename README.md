@@ -13,6 +13,9 @@ credencial a nenhuma automação.
 - `.claude/hooks/pje-guard.sh` — hook `PreToolUse` que bloqueia atos processuais,
   navegação fora de domínio e acesso direto à porta de depuração
 - `scripts/pje-chrome.sh` — sobe o Chrome com perfil dedicado e porta local
+- `scripts/testar-guarda.sh` + `tests/casos-guarda.jsonl` — bateria do hook, a
+  rodar sempre que o `@playwright/mcp` for atualizado (os nomes das ferramentas
+  mudam entre versões, e regra que nomeia ferramenta inexistente é inerte)
 
 **Montagem e detalhes das proteções: [`docs/pje-chrome-local.md`](docs/pje-chrome-local.md).**
 
