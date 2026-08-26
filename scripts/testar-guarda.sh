@@ -33,6 +33,23 @@ while IFS='|' read -r esperado nome payload; do
   fi
 done < "$CASOS"
 
+# Falha fechada: com o jq quebrado, ate uma leitura inocente deve ser negada.
+# Um hook que morre e tratado pelo Claude Code como aviso nao bloqueante, entao
+# um guarda que apenas quebra e um guarda desligado.
+total=$((total + 1))
+shim=$(mktemp -d)
+printf '%s\n' '#!/bin/sh' 'exit 127' > "$shim/jq"
+chmod +x "$shim/jq"
+saida=$(printf '%s' '{"tool_name":"mcp__pje-browser__browser_snapshot","tool_input":{}}' \
+  | PATH="$shim:$PATH" "$HOOK" 2>/dev/null || true)
+rm -rf "$shim"
+if printf '%s' "$saida" | grep -q '"permissionDecision":"deny"'; then
+  printf '  ok    %-9s %s\n' BLOQUEAR "guarda sem jq nega (falha fechada)"
+else
+  printf '  FALHA esperado=BLOQUEAR obtido=LIBERAR  %s\n' "guarda sem jq nega (falha fechada)"
+  falhas=$((falhas + 1))
+fi
+
 echo
 if [ "$falhas" -eq 0 ]; then
   echo "$total casos, tudo conforme."

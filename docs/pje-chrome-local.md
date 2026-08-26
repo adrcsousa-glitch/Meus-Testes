@@ -50,9 +50,13 @@ acerte as listas e rode os testes.
 
 ## Requisitos
 
-- Node com `npx` no PATH (o servidor MCP é baixado sob demanda)
-- `jq` (usado pelo hook de guarda)
+- Node 20+ com `npx` no PATH (o servidor MCP é baixado sob demanda)
+- `jq` — **obrigatório**: sem ele o guarda nega toda operação do navegador
+- `curl` (usado só pelo preflight, para ver se o Chrome está acoplável)
 - Chrome ou Chromium
+
+O hook `SessionStart` (`scripts/preflight-pje.sh`) confere isso a cada abertura
+da sessão e avisa o que falta — inclusive se o Chrome ainda não está no ar.
 
 ## As três camadas de proteção
 
@@ -74,6 +78,14 @@ do TJMA e do gov.br. Fora dali, o servidor recusa antes de qualquer requisição
 | `disableBypassPermissionsMode: "disable"` | fecha o atalho que desligaria tudo isso |
 
 ### 3. Hook `PreToolUse` — `.claude/hooks/pje-guard.sh`
+
+**Falha fechada.** Se o `jq` faltar ou o hook quebrar, ele **nega** em vez de
+deixar passar. Isso não é zelo: um hook que sai com erro é tratado pelo Claude
+Code como aviso *não bloqueante* — a chamada seguiria adiante e o guarda estaria
+desligado sem que ninguém percebesse. Um guarda que apenas quebra é um guarda
+desligado. Por isso a negação de emergência não depende do `jq`, e a bateria
+tem um caso que exercita justamente esse cenário.
+
 
 Roda antes de cada `Bash` e de cada ferramenta do `pje-browser`, e nega quando:
 

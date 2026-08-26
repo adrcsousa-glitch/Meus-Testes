@@ -9,8 +9,29 @@
 #      protocolar, registrar voto, excluir, encaminhar...).
 #
 # O agente le, confere e minuta. O ato e a assinatura sao do magistrado.
-# Requer: jq.
+#
+# FALHA FECHADA: se o jq faltar ou o hook quebrar, ele NEGA em vez de deixar
+# passar. Um hook que sai com erro e tratado pelo Claude Code como aviso nao
+# bloqueante — a chamada seguiria adiante e o guarda estaria desligado sem que
+# ninguem percebesse. Por isso o deny bruto abaixo nao depende de jq.
+# Sem -E de proposito: com o trap ERR herdado, uma falha dentro de $(...)
+# dispararia o deny DENTRO da subshell e o JSON seria capturado pela variavel
+# em vez de chegar a saida — o bloqueio sumiria em silencio.
 set -euo pipefail
+
+MSG_FALHA='Guarda-corpo do PJe indisponivel: jq ausente ou falha interna do hook. Bloqueando por precaucao — sem o guarda nao ha limite de dominio nem de ato processual. Instale o jq e rode ./scripts/testar-guarda.sh antes de operar o PJe.'
+
+# Nega sem depender de jq (a mensagem e literal ASCII, sem aspas nem barras,
+# entao nao ha o que escapar no JSON).
+deny_bruto() {
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$1"
+  exit 0
+}
+
+trap 'deny_bruto "$MSG_FALHA"' ERR
+
+# Sonda funcional: nao basta o jq existir no PATH, ele tem de funcionar.
+jq -e . >/dev/null 2>&1 <<<'{}' || deny_bruto "$MSG_FALHA"
 
 payload=$(cat)
 tool=$(jq -r '.tool_name // ""' <<<"$payload")
